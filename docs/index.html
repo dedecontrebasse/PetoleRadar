@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pétole Radar — Par Dédé (Anti-carotte certifié)</title>
   <meta name="description" content="Pétole Radar : l'appli météo marine qui compare AROME PI, AROME et GFS sur vos spots favoris partout en France. Développée par Dédé avec amour et zéro vent." />
-  <!-- Favicon SVG fidèle au logo Pétole Radar -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3CclipPath id='c'%3E%3Crect width='512' height='512' rx='115'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='512' height='302' fill='%23F7AE78'/%3E%3Ccircle cx='160' cy='302' r='44' fill='%23FCE883'/%3E%3Crect y='302' width='512' height='210' fill='%234EB1D6'/%3E%3Crect x='94' y='336' width='324' height='7' fill='%23E0F7FA'/%3E%3Crect x='141' y="364" width="230" height="7" fill="%23E0F7FA"/%3E%3Crect x='113' y='392' width='286' height='7' fill='%23E0F7FA'/%3E%3Crect x='246' y='104' width='19' height='218' fill='%234A2C22'/%3E%3Crect x='246' y='104' width='76' height='19' fill='%234A2C22'/%3E%3Cpolygon points='294,123 332,123 329,161 297,161' fill='%23C92A2A'/%3E%3Cpolygon points='297,161 329,161 326,199 300,199' fill='%23F8F5EC'/%3E%3Cpolygon points='300,199 326,199 323,237 303,237' fill='%23C92A2A'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3CclipPath id='c'%3E%3Crect width='512' height='512' rx='115'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='512' height='302' fill='%23F7AE78'/%3E%3Ccircle cx='160' cy='302' r='44' fill='%23FCE883'/%3E%3Crect y='302' width='512' height='210' fill='%234EB1D6'/%3E%3Crect x='94' y='336' width='324' height='7' fill='%23E0F7FA'/%3E%3Crect x='141' y='364' width='230' height='7' fill='%23E0F7FA'/%3E%3Crect x='113' y='392' width='286' height='7' fill='%23E0F7FA'/%3E%3Crect x='246' y='104' width='19' height='218' fill='%234A2C22'/%3E%3Crect x='246' y='104' width='76' height='19' fill='%234A2C22'/%3E%3Cpolygon points='294,123 332,123 329,161 297,161' fill='%23C92A2A'/%3E%3Cpolygon points='297,161 329,161 326,199 300,199' fill='%23F8F5EC'/%3E%3Cpolygon points='300,199 326,199 323,237 303,237' fill='%23C92A2A'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     :root {
       --bg-navy: #0B192C;
@@ -50,7 +49,6 @@
       padding: 0 1.25rem;
     }
 
-    /* Navigation sombre météo marine */
     header {
       position: sticky;
       top: 0;
@@ -132,7 +130,6 @@
       color: var(--text-main);
     }
 
-    /* Boutons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -154,18 +151,10 @@
       box-shadow: 0 10px 24px rgba(2, 6, 23, 0.5);
     }
 
-    .btn:active {
-      transform: translateY(0);
-    }
-
     .btn-red {
       background: linear-gradient(135deg, var(--accent-coral), var(--accent-coral-dark));
       color: #FFFFFF;
       border-color: rgba(255, 255, 255, 0.16);
-    }
-
-    .btn-red:hover {
-      background: linear-gradient(135deg, #FDA45C, var(--accent-coral));
     }
 
     .btn-turquoise {
@@ -174,32 +163,12 @@
       font-weight: 800;
     }
 
-    .btn-turquoise:hover {
-      background: linear-gradient(135deg, #7DD3FC, var(--accent-cyan));
-    }
-
     .btn-sun {
       background: rgba(56, 189, 248, 0.14);
       color: var(--accent-teal);
       border-color: var(--border-accent);
     }
 
-    .btn-sun:hover {
-      background: rgba(56, 189, 248, 0.24);
-    }
-
-    .btn-white {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border-color: var(--border-subtle);
-    }
-
-    .btn-white:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--border-accent);
-    }
-
-    /* Section Hero sombre météo marine */
     .hero {
       background:
         radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
@@ -207,7 +176,6 @@
         linear-gradient(180deg, #091526 0%, var(--bg-navy) 100%);
       border-bottom: 1px solid var(--border-subtle);
       padding: 3.25rem 0 3.5rem;
-      position: relative;
     }
 
     .hero-grid {
@@ -278,7 +246,6 @@
       color: var(--text-muted);
       font-size: 1.02rem;
       margin-bottom: 1.4rem;
-      font-weight: 400;
     }
 
     .hero-desc strong {
@@ -290,7 +257,6 @@
       border: 1px dashed var(--border-accent);
       border-radius: 16px;
       padding: 1.15rem;
-      margin-bottom: 0.25rem;
     }
 
     .download-zone-title {
@@ -317,7 +283,6 @@
       margin-top: 0.7rem;
     }
 
-    /* Animations subtiles du logo */
     @keyframes limpWindsock {
       0%, 100% { transform: rotate(0deg); }
       50% { transform: rotate(2.2deg); }
@@ -341,7 +306,6 @@
       animation: waveShift 4s ease-in-out infinite reverse;
     }
 
-    /* Carte Simulateur sombre */
     .simulator-card {
       background: var(--bg-slate);
       border: 1px solid var(--border-subtle);
@@ -362,7 +326,6 @@
     .sim-title {
       font-weight: 800;
       font-size: 1rem;
-      color: var(--text-main);
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -450,7 +413,6 @@
       font-weight: 800;
       font-size: 0.98rem;
       text-align: right;
-      color: var(--text-main);
     }
 
     .verdict-box {
@@ -463,7 +425,6 @@
       background: rgba(56, 189, 248, 0.1);
     }
 
-    /* Sections */
     section {
       padding: 3.5rem 0;
     }
@@ -499,7 +460,6 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       margin-bottom: 0.6rem;
-      color: var(--text-main);
     }
 
     .section-sub {
@@ -507,7 +467,6 @@
       font-size: 1rem;
     }
 
-    /* Grille des 3 modèles */
     .models-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -554,7 +513,6 @@
       font-size: 1.24rem;
       font-weight: 800;
       margin-bottom: 0.3rem;
-      color: var(--text-main);
     }
 
     .card-nickname {
@@ -571,7 +529,7 @@
     }
 
     .card-tip {
-      background: rgba(11, 25, 44, 0.75) !important;
+      background: rgba(11, 25, 44, 0.75);
       border: 1px solid var(--border-subtle);
       color: var(--text-main);
       padding: 0.72rem 0.85rem;
@@ -583,7 +541,6 @@
       color: var(--accent-cyan);
     }
 
-    /* Spots favoris France */
     .favorites-wrapper {
       background: var(--bg-navy);
       border: 1px solid var(--border-subtle);
@@ -648,7 +605,6 @@
     .spot-name {
       font-weight: 800;
       font-size: 0.96rem;
-      color: var(--text-main);
     }
 
     .spot-region {
@@ -673,7 +629,6 @@
       border: 1px solid var(--border-subtle);
     }
 
-    /* Clause de non-responsabilité de Dédé */
     .dede-box {
       background: linear-gradient(135deg, rgba(21, 45, 75, 0.95), rgba(16, 36, 62, 0.95));
       border: 1px solid rgba(251, 146, 60, 0.4);
@@ -735,7 +690,6 @@
       text-align: center;
     }
 
-    /* Guide GitHub Pages */
     .gh-box {
       background: var(--bg-navy);
       border: 1px solid var(--border-subtle);
@@ -783,7 +737,6 @@
       font-weight: 600;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 1.25rem;
@@ -808,7 +761,6 @@
       transform: translateY(0);
     }
 
-    /* Pied de page */
     footer {
       background: #081220;
       border-top: 1px solid var(--border-subtle);
@@ -827,6 +779,23 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .footer-links a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
     }
 
     @media (max-width: 880px) {
@@ -848,12 +817,10 @@
 </head>
 <body>
 
-  <!-- En-tête -->
   <header>
     <div class="container nav-inner">
       <a href="#" class="brand">
         <div class="logo-frame" aria-hidden="true">
-          <!-- Logo officiel avec fallback SVG fidèle si logo_petole_mix_512.png n'est pas encore dans le dossier -->
           <img src="logo_petole_mix_512.png" alt="Logo Pétole Radar" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
           <svg style="display:none;" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
             <rect width="512" height="302" fill="#F7AE78"/>
@@ -882,8 +849,7 @@
         <a href="#github">GitHub Pages</a>
       </nav>
 
-      <!-- Lien de téléchargement principal vers GitHub Releases (personnalisable) -->
-      <a href="https://github.com/VOTRE-PSEUDO/petoleradar/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-red" id="navDownloadBtn">
+      <a href="https://github.com/dedecontrebasse/PetoleRadar/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-red" id="navDownloadBtn">
         <span>📲</span>
         <span>Télécharger l'APK</span>
       </a>
@@ -891,7 +857,6 @@
   </header>
 
   <main>
-    <!-- Section Hero -->
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-intro-card">
@@ -902,22 +867,15 @@
 
           <div class="hero-logo-banner">
             <div class="hero-logo-big" aria-label="Logo Pétole Radar avec manche à air pendante">
-              <!-- SVG vectoriel animé fidèle au logo fourni -->
               <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-                <!-- Ciel pêche -->
                 <rect width="512" height="302" fill="#F7AE78"/>
-                <!-- Soleil jaune pâle posé sur l'horizon gauche -->
                 <circle cx="160" cy="302" r="44" fill="#FCE883"/>
-                <!-- Mer turquoise -->
                 <rect y="302" width="512" height="210" fill="#4EB1D6"/>
-                <!-- 3 reflets horizontaux sur l'eau -->
                 <rect class="sea-ripple-1" x="94" y="336" width="324" height="7" fill="#E0F7FA"/>
                 <rect class="sea-ripple-2" x="141" y="364" width="230" height="7" fill="#E0F7FA"/>
                 <rect class="sea-ripple-1" x="113" y="392" width="286" height="7" fill="#E0F7FA"/>
-                <!-- Mât marron foncé -->
                 <rect x="246" y="104" width="19" height="218" fill="#4A2C22"/>
                 <rect x="246" y="104" width="76" height="19" fill="#4A2C22"/>
-                <!-- Manche à air pendante qui oscille d'un millimètre -->
                 <g class="sock-pendulum">
                   <polygon points="294,123 332,123 329,161 297,161" fill="#C92A2A"/>
                   <polygon points="297,161 329,161 326,199 300,199" fill="#F8F5EC"/>
@@ -936,14 +894,13 @@
             <strong>Pétole Radar</strong> réunit <strong>3 modèles météo complémentaires</strong> sur vos <strong>points favoris partout en France</strong> : d'ici quelques heures avec <em>AROME PI</em>, la veille avec <em>AROME</em>, et la tendance de la semaine avec <em>GFS</em>.
           </p>
 
-          <!-- Zone de téléchargement bien visible -->
           <div class="download-zone">
             <div class="download-zone-title">
               <span>📦</span>
               <span>Téléchargements directs (GitHub &amp; Ressources)</span>
             </div>
             <div class="hero-actions">
-              <a href="https://github.com/VOTRE-PSEUDO/petole-radar/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-red" id="heroApkBtn">
+              <a href="https://github.com/dedecontrebasse/PetoleRadar/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-red" id="heroApkBtn">
                 <span>🤖</span>
                 <span>Télécharger l'app Android (APK GitHub)</span>
               </a>
@@ -953,12 +910,11 @@
               </button>
             </div>
             <div class="hero-footnote">
-              💡 Astuce GitHub : remplace <code>VOTRE-PSEUDO/petole-radar</code> dans le lien par l'adresse de ton dépôt pour pointer vers ta dernière release APK.
+              💡 Astuce : le bouton pointe vers <code>/releases/latest</code> de <code>dedecontrebasse/PetoleRadar</code> dès qu'une release est publiée et que le dépôt est public.
             </div>
           </div>
         </div>
 
-        <!-- Simulateur interactif de spot -->
         <div class="simulator-card" aria-label="Simulateur interactif Pétole Radar">
           <div class="sim-header">
             <div class="sim-title">
@@ -1009,7 +965,6 @@
       </div>
     </section>
 
-    <!-- Explication des 3 modèles -->
     <section id="modeles">
       <div class="container">
         <div class="section-header">
@@ -1021,7 +976,6 @@
         </div>
 
         <div class="models-grid">
-          <!-- AROME PI -->
           <article class="card">
             <div>
               <div class="card-top">
@@ -1039,7 +993,6 @@
             </div>
           </article>
 
-          <!-- AROME -->
           <article class="card">
             <div>
               <div class="card-top">
@@ -1052,12 +1005,11 @@
                 La référence fine pour anticiper la journée du lendemain. Il gère aux petits oignons les effets de côte, les caps, les baies et les brises locales partout en France là où les gros modèles voient tout flou.
               </p>
             </div>
-            <div class="card-tip" style="background: var(--sky-cream-alt);">
+            <div class="card-tip">
               <strong>Réflexe Dédé :</strong> Idéal la veille au soir pour choisir la taille d'aile ou de voile.
             </div>
           </article>
 
-          <!-- GFS -->
           <article class="card">
             <div>
               <div class="card-top">
@@ -1070,7 +1022,7 @@
                 Le modèle global américain pour repérer les grandes tendances et l'arrivée des dépressions sur plusieurs jours. Moins précis au kilomètre près, et parfois optimiste, mais parfait pour planifier la semaine.
               </p>
             </div>
-            <div class="card-tip" style="background: var(--sun-yellow);">
+            <div class="card-tip">
               <strong>Réflexe Dédé :</strong> Parfait dès le lundi pour se motiver en surveillant le week-end.
             </div>
           </article>
@@ -1078,26 +1030,23 @@
       </div>
     </section>
 
-    <!-- Points favoris en France -->
     <section id="favoris" class="section-alt">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">À la carte en France</div>
-          <h2>Vos points favoris partout sur le territoire</h2>
+          <div class="section-kicker">Partout en France</div>
+          <h2>Vos points favoris à portée de pouce</h2>
           <p class="section-sub">
-            Bretagne, Normandie, Atlantique, Méditerranée ou lac intérieur : vous choisissez vos propres points favoris en France et Pétole Radar aligne AROME PI, AROME et GFS pour chacun d'eux.
+            Sélectionnez un spot pour l'envoyer dans le simulateur en haut, ou ajoutez vos propres favoris (enregistrés localement dans votre navigateur).
           </p>
         </div>
 
         <div class="favorites-wrapper">
           <div class="fav-controls">
-            <div style="font-size:0.92rem; font-weight:700;">
-              👆 Cliquez sur un spot pour le tester dans le radar en haut, ou ajoutez le vôtre :
-            </div>
             <form class="add-spot-form" id="addSpotForm">
-              <input type="text" id="customSpotName" placeholder="Ex: Quiberon, Almanarre, Lac de Serre-Ponçon..." maxlength="36" required />
-              <button type="submit" class="btn btn-turquoise">+ Ajouter</button>
+              <input type="text" id="newSpotName" placeholder="Ex. : Quiberon, Leucate, Wissant..." aria-label="Nom d'un nouveau spot" required />
+              <button type="submit" class="btn btn-turquoise">Ajouter</button>
             </form>
+            <button type="button" class="btn btn-sun" id="resetSpotsBtn">Réinitialiser les spots</button>
           </div>
 
           <div class="spots-grid" id="spotsGrid"></div>
@@ -1105,80 +1054,80 @@
       </div>
     </section>
 
-    <!-- Encart humoristique signé Dédé -->
     <section id="dede">
       <div class="container">
         <div class="dede-box">
+          <div class="dede-badge">
+            <span>🍻</span>
+            <span>Développé par Dédé — Avec amour et humilité</span>
+          </div>
+
           <div class="dede-grid">
             <div>
-              <div class="dede-badge">⚠️ Avertissement officiel de bricolage météo</div>
-              <h2>Développé par Dédé (qui n'y connaît strictement rien)</h2>
-              <p style="margin-top: 0.65rem; font-size: 0.98rem; font-weight: 600;">
-                Autant vous prévenir tout de suite : je ne suis ni ingénieur météo, ni développeur professionnel. <strong>Pétole Radar</strong> a été monté avec beaucoup de café, des bouts de code assemblés avec amour et une dose non négligeable de chance.
+              <h2>L'aveu officiel de Dédé (à lire avant de râler)</h2>
+              <p style="color:var(--text-muted); font-size:0.98rem;">
+                Si vous avez fait 1h30 de route pour trouver une mer d'huile et trois mouettes qui baillent, <strong>Pétole Radar</strong> ne vous remboursera pas le carburant — mais Dédé compatis sincèrement.
               </p>
               <ul class="dede-list">
                 <li>
-                  <span>😇</span>
-                  <span><strong>Pas trop malveillant :</strong> zéro publicité, zéro pistage, zéro revente de vos données. Votre spot secret reste votre spot secret !</span>
+                  <span>🧭</span>
+                  <div><strong>Aucune garantie de vent :</strong> l'appli affiche les prévisions des modèles météo, pas une commande passée à Éole.</div>
                 </li>
                 <li>
-                  <span>🚩</span>
-                  <span><strong>Précision artisanale :</strong> si l'appli annonce 25 nœuds alors que la manche à air pend lamentablement comme sur le logo, c'est probablement un bug de Dédé.</span>
+                  <span>🛠️</span>
+                  <div><strong>Projet maison, pas station officielle :</strong> développé avec passion pour comparer vite fait AROME PI, AROME et GFS.</div>
                 </li>
                 <li>
                   <span>👀</span>
-                  <span><strong>Règle d'or du marin :</strong> jetez toujours un œil au plan d'eau réel avant de vous mettre à l'eau !</span>
+                  <div><strong>Gardez un œil dehors :</strong> vérifiez toujours les conditions réelles et la sécurité sur place avant de partir.</div>
                 </li>
               </ul>
             </div>
 
             <div class="dede-card-stat">
-              <div style="font-size: 2.5rem; margin-bottom: 0.3rem;">🧰</div>
-              <div class="mono" style="font-size: 1.55rem; font-weight: 900; color: var(--accent-coral);">0 %</div>
-              <div style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 1rem;">de diplôme en météorologie</div>
-              <div class="mono" style="font-size: 1.55rem; font-weight: 900; color: var(--accent-cyan);">100 %</div>
-              <div style="font-size: 0.86rem; color: var(--text-muted);">de bonne volonté (et pas méchant)</div>
+              <div style="font-size:2.4rem; margin-bottom:0.4rem;">🪁</div>
+              <div style="font-weight:800; font-size:1.15rem; color:var(--accent-coral); margin-bottom:0.35rem;">0 % de mauvaise foi</div>
+              <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.9rem;">
+                Quand les modèles se contredisent, Pétole Radar vous le dit cash plutôt que de vendre du rêve.
+              </p>
+              <span class="coords-pill mono">Anti-Carotte v1.0</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Guide rapide GitHub Pages -->
     <section id="github" class="section-alt">
       <div class="container">
-        <div class="gh-box">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
-            <div>
-              <span class="section-kicker" style="margin-bottom:0.35rem;">Mise en ligne facile</span>
-              <h2 style="font-size:1.5rem; margin-bottom:0.2rem;">Héberger Pétole Radar sur GitHub Pages en 2 minutes</h2>
-              <p style="font-size:0.92rem; color:var(--text-muted);">
-                Ce fichier est 100 % autonome : aucun serveur ni base de données à installer.
-              </p>
-            </div>
-            <button type="button" class="btn btn-white" id="copyUrlBtn">📋 Copier le lien de la page</button>
-          </div>
+        <div class="section-header">
+          <div class="section-kicker">Hébergement gratuit</div>
+          <h2>Publier ce site et l'APK sur GitHub</h2>
+          <p class="section-sub">
+            Hébergez cette page via GitHub Pages et distribuez vos fichiers <code>.apk</code> via GitHub Releases.
+          </p>
+        </div>
 
+        <div class="gh-box">
           <div class="gh-steps">
             <div class="gh-step">
               <div class="gh-step-num">1</div>
-              <div style="font-weight:900; margin-bottom:0.3rem;">Déposer les 2 fichiers</div>
-              <p style="font-size:0.86rem; font-weight:500;">
-                Place <code>index.html</code> et ton image <code>logo_petole_mix_512.png</code> à la racine de ton dépôt GitHub.
+              <h3 style="font-size:1.02rem; margin-bottom:0.35rem;">Déposer le site</h3>
+              <p style="font-size:0.88rem; color:var(--text-muted);">
+                Placez <code>index.html</code> et <code>logo_petole_mix_512.png</code> dans votre dépôt <code>PetoleRadar</code> (branche <code>main</code>).
               </p>
             </div>
             <div class="gh-step">
               <div class="gh-step-num">2</div>
-              <div style="font-weight:900; margin-bottom:0.3rem;">Activer GitHub Pages</div>
-              <p style="font-size:0.86rem; font-weight:500;">
-                Va dans <strong>Settings &gt; Pages</strong>, choisis <strong>Deploy from a branch</strong> puis la branche <code>main</code> (dossier <code>/ (root)</code>) et clique sur <strong>Save</strong>.
+              <h3 style="font-size:1.02rem; margin-bottom:0.35rem;">Activer GitHub Pages</h3>
+              <p style="font-size:0.88rem; color:var(--text-muted);">
+                Dans <strong>Settings &gt; Pages</strong>, choisissez la branche <code>main</code> puis cliquez sur <strong>Save</strong>.
               </p>
             </div>
             <div class="gh-step">
               <div class="gh-step-num">3</div>
-              <div style="font-weight:900; margin-bottom:0.3rem;">Relier ton APK</div>
-              <p style="font-size:0.86rem; font-weight:500;">
-                Publie ton fichier <code>.apk</code> dans l'onglet <strong>Releases</strong> de GitHub et mets à jour le lien des boutons <em>Télécharger l'APK</em>.
+              <h3 style="font-size:1.02rem; margin-bottom:0.35rem;">Publier une Release APK</h3>
+              <p style="font-size:0.88rem; color:var(--text-muted);">
+                Créez une release sur GitHub et joignez votre fichier <code>.apk</code> signé pour alimenter <code>/releases/latest</code>.
               </p>
             </div>
           </div>
@@ -1187,16 +1136,14 @@
     </section>
   </main>
 
-  <!-- Pied de page -->
   <footer>
     <div class="container footer-inner">
       <div>
-        <strong>Pétole Radar</strong> — Bricolé avec amour en France par <strong>Dédé</strong> 🚩
+        <strong>Pétole Radar</strong> — Fait par Dédé avec amour, café et zéro vent garanti.
       </div>
-      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-        <a href="https://github.com/VOTRE-PSEUDO/petole-radar/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-red">
-          📲 Télécharger l'APK sur GitHub
-        </a>
+      <div class="footer-links">
+        <a href="https://github.com/dedecontrebasse/PetoleRadar/releases/latest" target="_blank" rel="noopener noreferrer">Télécharger l'APK</a>
+        <a href="https://paypal.me/VOTRE-PSEUDO" target="_blank" rel="noopener noreferrer">Soutenir sur PayPal</a>
       </div>
     </div>
   </footer>
@@ -1204,260 +1151,183 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    // Catalogue de points favoris en France
-    const defaultSpots = [
-      {
-        id: 'st-malo',
-        name: 'Saint-Malo — Le Sillon',
-        region: 'Ille-et-Vilaine • Bretagne',
-        coords: '48.65°N • 2.02°O',
-        pi: '19 nds (raf. 25)',
-        arome: '17 nds (raf. 22)',
-        gfs: '15 nds (raf. 20)',
-        emoji: '🔥',
-        title: 'Feu vert intégral !',
-        verdict: 'AROME PI confirme le vent dans quelques heures : lâche tout, on grée maintenant !'
-      },
-      {
-        id: 'lancieux',
-        name: 'Lancieux — Briantais',
-        region: 'Côtes-d’Armor • Bretagne',
-        coords: '48.61°N • 2.15°O',
-        pi: '14 nds (raf. 18)',
-        arome: '16 nds (raf. 21)',
-        gfs: '12 nds (raf. 15)',
-        emoji: '🪁',
-        title: 'Ça passe en gros matos',
-        verdict: 'Un poil plus mou qu’annoncé la veille sur AROME, mais AROME PI sauve la session wing / foil.'
-      },
-      {
-        id: 'crozon',
-        name: 'Crozon — La Palue',
-        region: 'Finistère • Bretagne',
-        coords: '48.20°N • 4.55°O',
-        pi: '24 nds (raf. 32)',
-        arome: '22 nds (raf. 29)',
-        gfs: '20 nds (raf. 27)',
-        emoji: '🌊',
-        title: 'Grosse ambiance au bout du monde',
-        verdict: 'Les 3 modèles sont d’accord : sors la petite toile et accroche ton casque.'
-      },
-      {
-        id: 'quiberon',
-        name: 'Quiberon — Penthièvre',
-        region: 'Morbihan • Bretagne',
-        coords: '47.55°N • 3.14°O',
-        pi: '5 nds (raf. 8)',
-        arome: '14 nds (raf. 18)',
-        gfs: '16 nds (raf. 21)',
-        emoji: '🚩',
-        title: 'Alerte Pétole totale !',
-        verdict: 'GFS et AROME faisaient rêver, mais AROME PI annonce la manche à air pendante. Reste au café !'
-      },
-      {
-        id: 'leucate',
-        name: 'Leucate — La Franqui',
-        region: 'Aude • Méditerranée',
-        coords: '42.93°N • 3.04°E',
-        pi: '28 nds (raf. 38)',
-        arome: '26 nds (raf. 35)',
-        gfs: '23 nds (raf. 31)',
-        emoji: '💨',
-        title: 'Tramontane en mode sèche-cheveux',
-        verdict: 'AROME PI annonce que ça décoiffe sévère dès maintenant. Prépare les bouts de harnais.'
-      },
-      {
-        id: 'almanarre',
-        name: 'Hyères — L’Almanarre',
-        region: 'Var • Méditerranée',
-        coords: '43.05°N • 6.13°E',
-        pi: '17 nds (raf. 22)',
-        arome: '15 nds (raf. 19)',
-        gfs: '11 nds (raf. 14)',
-        emoji: '☀️',
-        title: 'Thermique validé par AROME PI',
-        verdict: 'GFS ne voyait rien venir, mais AROME puis AROME PI confirment le petit thermique de l’après-midi.'
-      },
-      {
-        id: 'serre-poncon',
-        name: 'Lac de Serre-Ponçon',
-        region: 'Hautes-Alpes • Montagne',
-        coords: '44.51°N • 6.34°E',
-        pi: '15 nds (raf. 20)',
-        arome: '14 nds (raf. 18)',
-        gfs: '9 nds (raf. 13)',
-        emoji: '🏔️',
-        title: 'Brise thermique des Alpes en place',
-        verdict: 'Même au milieu des montagnes, ton point favori est surveillé à la loupe par AROME PI.'
-      }
+    const DEFAULT_SPOTS = [
+      { id: "saint-malo", name: "Saint-Malo / Sillon", region: "Bretagne", coords: "48.65°N • 2.02°O", pi: [19, 25], arome: [17, 22], gfs: [15, 20] },
+      { id: "la-torche", name: "La Torche", region: "Finistère", coords: "47.83°N • 4.35°O", pi: [22, 29], arome: [20, 26], gfs: [18, 24] },
+      { id: "leucate", name: "Leucate / La Franqui", region: "Occitanie", coords: "42.91°N • 3.03°E", pi: [26, 34], arome: [24, 31], gfs: [21, 28] },
+      { id: "hyeres", name: "Almanarre — Hyères", region: "Provence-Alpes-Côte d'Azur", coords: "43.07°N • 6.13°E", pi: [14, 19], arome: [16, 22], gfs: [13, 18] },
+      { id: "wissant", name: "Wissant", region: "Côte d'Opale", coords: "50.88°N • 1.66°E", pi: [8, 11], arome: [9, 13], gfs: [14, 19] },
+      { id: "biscarrosse", name: "Biscarrosse Plage", region: "Nouvelle-Aquitaine", coords: "44.44°N • 1.25°O", pi: [12, 16], arome: [13, 17], gfs: [15, 20] }
     ];
 
-    let spots = [...defaultSpots];
-    let selectedSpotId = spots[0].id;
+    const STORAGE_KEY = "petole_radar_spots_v1";
+    let spots = loadSpots();
+    let selectedSpotId = spots[0]?.id || "saint-malo";
 
-    const spotSelector = document.getElementById('spotSelector');
-    const spotsGrid = document.getElementById('spotsGrid');
-    const simCoords = document.getElementById('sim-coords');
-    const valPi = document.getElementById('val-pi');
-    const valArome = document.getElementById('val-arome');
-    const valGfs = document.getElementById('val-gfs');
-    const verdictEmoji = document.getElementById('verdictEmoji');
-    const verdictTitle = document.getElementById('verdictTitle');
-    const verdictText = document.getElementById('verdictText');
-    const toastEl = document.getElementById('toast');
+    const spotSelector = document.getElementById("spotSelector");
+    const spotsGrid = document.getElementById("spotsGrid");
+    const addSpotForm = document.getElementById("addSpotForm");
+    const newSpotName = document.getElementById("newSpotName");
+    const resetSpotsBtn = document.getElementById("resetSpotsBtn");
+    const downloadLogoBtn = document.getElementById("downloadLogoBtn");
+    const toastEl = document.getElementById("toast");
 
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        toastEl.classList.remove('show');
-      }, 3200);
+      showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 3200);
     }
 
-    function renderAll() {
-      spotSelector.innerHTML = '';
-      spots.forEach(spot => {
-        const opt = document.createElement('option');
-        opt.value = spot.id;
-        opt.textContent = `📍 ${spot.name}`;
-        if (spot.id === selectedSpotId) opt.selected = true;
-        spotSelector.appendChild(opt);
-      });
+    function loadSpots() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (_) {}
+      return [...DEFAULT_SPOTS];
+    }
 
-      spotsGrid.innerHTML = '';
-      spots.forEach(spot => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'spot-chip' + (spot.id === selectedSpotId ? ' active' : '');
-        btn.innerHTML = `
-          <div class="spot-chip-head">
-            <span class="spot-name">${spot.name}</span>
-            <span>${spot.emoji}</span>
-          </div>
-          <div class="spot-region">${spot.region}</div>
-          <div class="spot-mini-stats mono">
-            <span class="mini-pill">PI ${spot.pi.split(' ')[0]}n</span>
-            <span class="mini-pill">AR ${spot.arome.split(' ')[0]}n</span>
-            <span class="mini-pill">GFS ${spot.gfs.split(' ')[0]}n</span>
-          </div>
+    function saveSpots() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(spots));
+      } catch (_) {}
+    }
+
+    function computeVerdict(spot) {
+      const piAvg = spot.pi[0];
+      const gfsAvg = spot.gfs[0];
+      if (piAvg < 10) {
+        return {
+          emoji: "🫠",
+          title: "Alerte Carotte — Manche à air en berne",
+          text: `AROME PI annonce seulement ${piAvg} nds : gardez vos sous de carburant et guettez un coup de frais.`
+        };
+      }
+      if (gfsAvg - piAvg >= 6) {
+        return {
+          emoji: "🎭",
+          title: "GFS s'emballe, AROME PI calme le jeu",
+          text: `GFS voyait ${gfsAvg} nds, mais le direct AROME PI redescend à ${piAvg} nds. Méfiance avant de charger !`
+        };
+      }
+      if (piAvg >= 18) {
+        return {
+          emoji: "🚀",
+          title: "Feu vert — Ça sent bon sur l'eau",
+          text: `${piAvg} nds (rafales ${spot.pi[1]} nds) sur ${spot.name} : vérifiez l'orientation et filez gréer.`
+        };
+      }
+      return {
+        emoji: "🌬️",
+        title: "Session modérée à surveiller",
+        text: `Autour de ${piAvg} nds en direct sur ${spot.name} : idéal pour sortir le grand matériel ou patienter 1 heure.`
+      };
+    }
+
+    function renderSimulator() {
+      const spot = spots.find(s => s.id === selectedSpotId) || spots[0];
+      if (!spot) return;
+      selectedSpotId = spot.id;
+
+      document.getElementById("sim-coords").textContent = spot.coords;
+      document.getElementById("val-pi").textContent = `${spot.pi[0]} nds (raf. ${spot.pi[1]})`;
+      document.getElementById("val-arome").textContent = `${spot.arome[0]} nds (raf. ${spot.arome[1]})`;
+      document.getElementById("val-gfs").textContent = `${spot.gfs[0]} nds (raf. ${spot.gfs[1]})`;
+
+      const v = computeVerdict(spot);
+      document.getElementById("verdictEmoji").textContent = v.emoji;
+      document.getElementById("verdictTitle").textContent = v.title;
+      document.getElementById("verdictText").textContent = v.text;
+    }
+
+    function renderSpotsUI() {
+      spotSelector.innerHTML = spots.map(s =>
+        `<option value="${s.id}" ${s.id === selectedSpotId ? "selected" : ""}>${s.name} (${s.region})</option>`
+      ).join("");
+
+      spotsGrid.innerHTML = spots.map(s => {
+        const activeClass = s.id === selectedSpotId ? "active" : "";
+        return `
+          <button type="button" class="spot-chip ${activeClass}" data-spot-id="${s.id}">
+            <div class="spot-chip-head">
+              <span class="spot-name">${s.name}</span>
+              <span>${s.pi[0] < 10 ? "🫠" : s.pi[0] >= 18 ? "💨" : "🌤️"}</span>
+            </div>
+            <div class="spot-region">${s.region}</div>
+            <div class="spot-mini-stats">
+              <span class="mini-pill">PI ${s.pi[0]} nds</span>
+              <span class="mini-pill">AROME ${s.arome[0]} nds</span>
+              <span class="mini-pill">GFS ${s.gfs[0]} nds</span>
+            </div>
+          </button>
         `;
-        btn.addEventListener('click', () => {
-          selectedSpotId = spot.id;
-          renderAll();
-          document.querySelector('.simulator-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-        spotsGrid.appendChild(btn);
-      });
+      }).join("");
 
-      const current = spots.find(s => s.id === selectedSpotId) || spots[0];
-      simCoords.textContent = current.coords;
-      valPi.textContent = current.pi;
-      valArome.textContent = current.arome;
-      valGfs.textContent = current.gfs;
-      verdictEmoji.textContent = current.emoji;
-      verdictTitle.textContent = current.title;
-      verdictText.textContent = current.verdict;
+      spotsGrid.querySelectorAll(".spot-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedSpotId = btn.getAttribute("data-spot-id");
+          renderSpotsUI();
+          renderSimulator();
+          document.querySelector(".simulator-card")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
     }
 
-    spotSelector.addEventListener('change', (e) => {
+    spotSelector.addEventListener("change", (e) => {
       selectedSpotId = e.target.value;
-      renderAll();
+      renderSpotsUI();
+      renderSimulator();
     });
 
-    // Ajout d'un point favori personnalisé en France
-    document.getElementById('addSpotForm').addEventListener('submit', (e) => {
+    addSpotForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const input = document.getElementById('customSpotName');
-      const rawName = input.value.trim();
+      const rawName = newSpotName.value.trim();
       if (!rawName) return;
 
-      const baseWind = Math.floor(Math.random() * 19) + 5; // 5 à 23 nds
-      const isPetole = baseWind < 10;
+      const basePi = Math.floor(Math.random() * 20) + 6;
       const newSpot = {
-        id: 'custom-' + Date.now(),
+        id: "spot-" + Date.now(),
         name: rawName,
-        region: 'Point favori perso • France',
-        coords: `${(43 + Math.random() * 6).toFixed(2)}°N • ${(Math.random() * 5 - 2.5).toFixed(2)}°E`,
-        pi: `${baseWind} nds (raf. ${baseWind + 4})`,
-        arome: `${Math.max(4, baseWind - 1)} nds (raf. ${baseWind + 3})`,
-        gfs: `${baseWind + 2} nds (raf. ${baseWind + 6})`,
-        emoji: isPetole ? '🚩' : '⛵',
-        title: isPetole ? 'Manche à air pendante détectée' : 'Point favori ajouté au radar !',
-        verdict: isPetole
-          ? 'Dédé a consulté les astres : pétole probable, prends un thermos et des galettes.'
-          : 'AROME PI, AROME et GFS surveillent désormais ton spot favori comme le lait sur le feu.'
+        region: "Spot perso (France)",
+        coords: "47.50°N • 2.80°O",
+        pi: [basePi, basePi + 5],
+        arome: [Math.max(5, basePi - 1), basePi + 4],
+        gfs: [Math.max(5, basePi + 2), basePi + 7]
       };
 
       spots.unshift(newSpot);
       selectedSpotId = newSpot.id;
-      input.value = '';
-      renderAll();
-      showToast(`📍 "${rawName}" ajouté à tes favoris Pétole Radar !`);
+      saveSpots();
+      newSpotName.value = "";
+      renderSpotsUI();
+      renderSimulator();
+      showToast(`📍 "${rawName}" ajouté à vos favoris !`);
     });
 
-    // Téléchargement direct du logo (utilise logo_petole_mix_512.png si présent, sinon génère le PNG depuis le SVG)
-    document.getElementById('downloadLogoBtn').addEventListener('click', () => {
-      const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-        <clipPath id="clip"><rect width="512" height="512" rx="115"/></clipPath>
-        <g clip-path="url(#clip)">
-          <rect width="512" height="302" fill="#F7AE78"/>
-          <circle cx="160" cy="302" r="44" fill="#FCE883"/>
-          <rect y="302" width="512" height="210" fill="#4EB1D6"/>
-          <rect x="94" y="336" width="324" height="7" fill="#E0F7FA"/>
-          <rect x="141" y="364" width="230" height="7" fill="#E0F7FA"/>
-          <rect x="113" y="392" width="286" height="7" fill="#E0F7FA"/>
-          <rect x="246" y="104" width="19" height="218" fill="#4A2C22"/>
-          <rect x="246" y="104" width="76" height="19" fill="#4A2C22"/>
-          <polygon points="294,123 332,123 329,161 297,161" fill="#C92A2A"/>
-          <polygon points="297,161 329,161 326,199 300,199" fill="#F8F5EC"/>
-          <polygon points="300,199 326,199 323,237 303,237" fill="#C92A2A"/>
-        </g>
-      </svg>`;
-
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-      const img = new Image();
-      const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(svgBlob);
-
-      img.onload = () => {
-        ctx.drawImage(img, 0, 0, 512, 512);
-        URL.revokeObjectURL(url);
-        canvas.toBlob((blob) => {
-          if (!blob) return;
-          const dlUrl = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = dlUrl;
-          a.download = 'logo_petole_mix_512.png';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(dlUrl);
-          showToast('🖼️ Logo logo_petole_mix_512.png téléchargé !');
-        }, 'image/png');
-      };
-      img.src = url;
+    resetSpotsBtn.addEventListener("click", () => {
+      spots = [...DEFAULT_SPOTS];
+      selectedSpotId = spots[0].id;
+      saveSpots();
+      renderSpotsUI();
+      renderSimulator();
+      showToast("🔄 Liste des spots réinitialisée.");
     });
 
-    // Copie du lien de la page (compatible iframe)
-    document.getElementById('copyUrlBtn').addEventListener('click', () => {
-      const tempInput = document.createElement('input');
-      tempInput.value = window.location.href;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast('✅ Lien copié ! Prêt à partager aux copains de pétole.');
-      } catch (err) {
-        showToast('ℹ️ Copie l’adresse depuis la barre de ton navigateur.');
-      }
-      document.body.removeChild(tempInput);
+    downloadLogoBtn.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.href = "logo_petole_mix_512.png";
+      link.download = "logo_petole_mix_512.png";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("🖼️ Téléchargement de logo_petole_mix_512.png lancé...");
     });
 
-    renderAll();
+    renderSpotsUI();
+    renderSimulator();
   </script>
 </body>
 </html>

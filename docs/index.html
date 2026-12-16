@@ -5,31 +5,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#071b33">
-  <meta name="description" content="Pétole Radar : consultez les prévisions de vent avant de charger le coffre et de prendre la route.">
+  <meta name="description" content="Pétole Radar : prévisions météo et relevés d'anémomètres pour choisir son spot.">
   <title>Pétole Radar – Évitez la carotte !</title>
-
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E🌬️%3C/text%3E%3C/svg%3E">
 
   <style>
     :root {
       --navy: #071b33;
-      --blue: #102c4a;
       --turquoise: #35d6c3;
       --orange: #ff9b42;
       --white: #f5f8fc;
       --muted: #a9bacb;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       font-family: Arial, Helvetica, sans-serif;
       color: var(--white);
-      background:
-        radial-gradient(ellipse at 50% 30%, #163b59 0%, var(--navy) 70%);
+      background: radial-gradient(ellipse at 50% 30%, #163b59 0%, var(--navy) 70%);
       min-height: 100vh;
     }
 
@@ -53,14 +47,12 @@
     }
 
     .brand img {
-      width: 52px;
-      height: 52px;
+      width: 58px;
+      height: 58px;
       object-fit: contain;
     }
 
-    .brand span {
-      color: var(--turquoise);
-    }
+    .brand span { color: var(--turquoise); }
 
     .header-button {
       text-decoration: none;
@@ -70,24 +62,17 @@
       border-radius: 30px;
       font-weight: bold;
       font-size: .9rem;
-      transition: .2s;
     }
 
     .header-button:hover {
-      transform: translateY(-2px);
       background: #75f0df;
     }
 
     main {
       max-width: 900px;
       margin: auto;
-      padding: 65px 24px 80px;
+      padding: 75px 24px 85px;
       text-align: center;
-    }
-
-    .hero-icon {
-      font-size: 4rem;
-      margin-bottom: 15px;
     }
 
     h1 {
@@ -98,25 +83,23 @@
       font-weight: 900;
     }
 
-    h1 span {
-      color: var(--orange);
-    }
+    h1 span { color: var(--orange); }
 
     .intro {
       color: var(--muted);
       font-size: 1.15rem;
       line-height: 1.7;
-      max-width: 620px;
+      max-width: 650px;
       margin: 0 auto 42px;
     }
 
-    .models-title {
+    .section-title {
       color: var(--turquoise);
       font-size: .85rem;
       letter-spacing: 2px;
       text-transform: uppercase;
       font-weight: bold;
-      margin-bottom: 17px;
+      margin: 30px 0 17px;
     }
 
     .models {
@@ -124,7 +107,7 @@
       justify-content: center;
       gap: 14px;
       flex-wrap: wrap;
-      margin-bottom: 45px;
+      margin-bottom: 30px;
     }
 
     .model {
@@ -138,16 +121,14 @@
     .model strong {
       display: block;
       font-size: 1.15rem;
-      color: var(--white);
       margin-bottom: 5px;
     }
 
-    .model small {
-      color: var(--muted);
-    }
+    .model small { color: var(--muted); }
 
     .download {
       display: inline-block;
+      margin-top: 20px;
       background: var(--orange);
       color: #241609;
       text-decoration: none;
@@ -162,11 +143,6 @@
     .download:hover {
       transform: translateY(-3px);
       background: #ffb36e;
-      box-shadow: 0 12px 30px rgba(255,155,66,.3);
-    }
-
-    .download-icon {
-      margin-right: 9px;
     }
 
     .download-info {
@@ -198,17 +174,13 @@
     }
 
     @media (max-width: 550px) {
-      header {
-        padding: 17px;
-      }
+      header { padding: 17px; }
 
-      .brand {
-        font-size: 1.1rem;
-      }
+      .brand { font-size: 1.1rem; }
 
       .brand img {
-        width: 42px;
-        height: 42px;
+        width: 46px;
+        height: 46px;
       }
 
       .header-button {
@@ -216,13 +188,9 @@
         font-size: .8rem;
       }
 
-      main {
-        padding-top: 45px;
-      }
+      main { padding-top: 55px; }
 
-      .intro {
-        font-size: 1rem;
-      }
+      .intro { font-size: 1rem; }
 
       .download {
         width: 100%;
@@ -237,7 +205,9 @@
 
   <header>
     <div class="brand">
-      <img src="logo_petole_mix_512.png" alt="Logo Pétole Radar">
+      <img
+        src="https://raw.githubusercontent.com/dedecontrebasse/PetoleRadar/master/docs/logo_petole_mix_512.png"
+        alt="Logo Pétole Radar">
       <div>PÉTOLE <span>RADAR</span></div>
     </div>
 
@@ -248,20 +218,18 @@
   </header>
 
   <main>
-    <div class="hero-icon">🌬️</div>
-
     <h1>
       Évitez la carotte avant de <span>charger le coffre</span>
     </h1>
 
     <p class="intro">
       Pétole Radar vous aide à consulter les prévisions de vent
-      pour choisir le bon spot et éviter les déplacements inutiles.
+      et les relevés d'anémomètres pour choisir le bon spot.
       Parce que faire 100 km pour regarder les feuilles bouger,
       ça va bien deux minutes.
     </p>
 
-    <div class="models-title">Plusieurs modèles météo</div>
+    <div class="section-title">Modèles météo</div>
 
     <div class="models">
       <div class="model">
@@ -280,10 +248,18 @@
       </div>
     </div>
 
+    <div class="section-title">Mesures en direct</div>
+
+    <div class="models">
+      <div class="model">
+        <strong>🌬️ Anémomètres</strong>
+        <small>Relevés de vent en temps réel</small>
+      </div>
+    </div>
+
     <a class="download"
        href="https://github.com/dedecontrebasse/PetoleRadar/releases/latest">
-      <span class="download-icon">⬇</span>
-      Télécharger l'application Android
+      ⬇ Télécharger l'application Android
     </a>
 
     <div class="download-info">

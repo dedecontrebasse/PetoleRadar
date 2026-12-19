@@ -75,7 +75,39 @@ data class OpenWindMapArchiveResponse(
     val data: List<List<Any?>>?
 )
 
+data class AlertForecastResponse(
+    @SerializedName("hourly") val hourly: AlertHourly?
+)
+
+data class AlertHourly(
+    val time: Array<String>?,
+    @SerializedName("wind_speed_10m") val windSpeed10m: Array<Double?>?,
+    @SerializedName("wind_gusts_10m") val windGusts10m: Array<Double?>?,
+    @SerializedName("wind_direction_10m") val windDirection10m: Array<Double?>?
+)
+
+/** Client Open-Meteo partagé par l'écran principal et la vérification des alertes. */
+object MeteoClient {
+    val api: OpenMeteoMultiApi by lazy {
+        val url = listOf("https", "://", "api.", "open-meteo", ".com/").joinToString("")
+        retrofit2.Retrofit.Builder().baseUrl(url)
+            .addConverterFactory(retrofit2.converter.gson.GsonConverterFactory.create())
+            .build().create(OpenMeteoMultiApi::class.java)
+    }
+}
+
 interface OpenMeteoMultiApi {
+    /** Prévision horaire du vent pour les alertes : AROME puis ARPEGE, 4 jours. */
+    @GET("v1/meteofrance")
+    suspend fun getAlertForecast(
+        @Query("latitude") lat: Double,
+        @Query("longitude") lon: Double,
+        @Query("hourly") variables: String = "wind_speed_10m,wind_gusts_10m,wind_direction_10m",
+        @Query("wind_speed_unit") windUnit: String = "kn",
+        @Query("forecast_days") days: Int = 4,
+        @Query("timezone") timezone: String = "Europe/Paris"
+    ): AlertForecastResponse
+
     @GET("v1/meteofrance")
     suspend fun getAromePi(
         @Query("latitude") lat: Double = 48.6650,

@@ -15,6 +15,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import org.osmdroid.config.Configuration
@@ -56,15 +58,16 @@ class MapPicker(
     }
 
     fun show() {
-        // Effacer l'ancien cache osmdroid pour supprimer les tuiles 403 bloquées stockées sur le disque
+        // Ancien cache (vidé à chaque ouverture, tuiles OSM France) : supprimé une fois pour toutes.
+        // Le nouveau cache est conservé entre deux ouvertures, comme le demande la politique OSM.
         try {
-            File(activity.cacheDir, "osmdroid").deleteRecursively()
+            File(activity.cacheDir, "osmdroid").takeIf { it.exists() }?.deleteRecursively()
         } catch (_: Exception) {}
 
         val cfg = Configuration.getInstance()
         cfg.userAgentValue = "Mozilla/5.0 (Android; Mobile) PetoleRadar/1.0 (contact: dedecontrebasse@gmail.com)"
-        cfg.osmdroidBasePath = File(activity.cacheDir, "osmdroid")
-        cfg.osmdroidTileCache = File(activity.cacheDir, "osmdroid/tiles")
+        cfg.osmdroidBasePath = File(activity.cacheDir, "osmdroid-osm")
+        cfg.osmdroidTileCache = File(activity.cacheDir, "osmdroid-osm/tiles")
 
         val dialog = Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
 
@@ -72,6 +75,13 @@ class MapPicker(
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#181C20"))
             setPadding(16, 72, 16, 24)
+        }
+        // Android 15+ affiche les fenêtres bord à bord : sans ces marges, la barre de
+        // navigation recouvre les boutons du bas (et le clavier la zone de recherche).
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            v.setPadding(16 + bars.left, 24 + bars.top, 16 + bars.right, 24 + bars.bottom)
+            insets
         }
 
         // --- Titre + recherche ---
@@ -109,21 +119,19 @@ class MapPicker(
         searchRow.addView(searchBtn)
         root.addView(searchRow)
 
-        // Source de tuiles OpenStreetMap France (100% gratuite, sans clé API, ultra fluide)
-        val osmFrTileSource = XYTileSource(
-            "OSMFR",
+        // Tuiles OpenStreetMap standard : pré-calculées et servies par CDN. Le serveur
+        // OSM France calcule à la demande les dalles peu consultées et dépasse souvent 30 s
+        // (dalles grises qui ne se chargent jamais, constaté le 18/12/2026).
+        val osmTileSource = XYTileSource(
+            "OSM",
             0, 19, 256, ".png",
-            arrayOf(
-                "https://a.tile.openstreetmap.fr/osmfr/",
-                "https://b.tile.openstreetmap.fr/osmfr/",
-                "https://c.tile.openstreetmap.fr/osmfr/"
-            ),
-            "© OpenStreetMap France, © OpenStreetMap contributors"
+            arrayOf("https://tile.openstreetmap.org/"),
+            "© OpenStreetMap contributors"
         )
 
         // --- Carte ---
         val map = MapView(activity).apply {
-            setTileSource(osmFrTileSource)
+            setTileSource(osmTileSource)
             setMultiTouchControls(true)
             controller.setZoom(10.0)
             controller.setCenter(GeoPoint(startLat, startLon))

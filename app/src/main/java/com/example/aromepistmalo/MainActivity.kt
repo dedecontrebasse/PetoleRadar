@@ -47,6 +47,11 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import android.widget.FrameLayout
 import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -59,6 +64,10 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 class MainActivity : ComponentActivity() {
+
+    companion object {
+        private const val ALERT_ROW_H = 40
+    }
 
     private var modeleActif = 0
     private var dernierModelePrevision = 0
@@ -90,12 +99,17 @@ class MainActivity : ComponentActivity() {
     private lateinit var wgWrapper: LinearLayout
     private lateinit var tideChartView: TideChartView
     private var isAnemometerLabels = false
+    private var labelsHadAlertRow = false
+    private var hasAlertRow = false
+    /** Créneau à encadrer (ouverture depuis une notification ou le rappel). */
+    private var focusSlot: Pair<LocalDateTime, LocalDateTime>? = null
+    private lateinit var reminderView: TextView
+    private lateinit var spotMap: SpotMapBand
+    private lateinit var focusOverlay: View
+    private val paris: ZoneId = ZoneId.of("Europe/Paris")
     private val density get() = resources.displayMetrics.density
 
-    private val api: OpenMeteoMultiApi by lazy {
-        val url = listOf("https", "://", "api.", "open-meteo", ".com/").joinToString("")
-        Retrofit.Builder().baseUrl(url).addConverterFactory(GsonConverterFactory.create()).build().create(OpenMeteoMultiApi::class.java)
-    }
+    private val api: OpenMeteoMultiApi get() = MeteoClient.api
 
     private val anemometerRepo: AnemometerRepository by lazy {
         AnemometerRepository(api)
@@ -117,6 +131,7 @@ class MainActivity : ComponentActivity() {
         favorites = favStore.load()
         spot = favorites.firstOrNull { it.id == favStore.activeId() } ?: favorites.first()
         onBackPressedDispatcher.addCallback(this, backCallback)
+        AlertScheduler.ensure(this)
 
         val rootLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -199,6 +214,30 @@ class MainActivity : ComponentActivity() {
         topBar.addView(optionsBtn)
         rootLayout.addView(topBar)
 
+        reminderView = TextView(this).apply {
+            textSize = 12f
+            setTextColor(Color.parseColor("#CDD9E5"))
+            setPadding((12 * density).toInt(), (8 * density).toInt(), (12 * density).toInt(), (8 * density).toInt())
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#2D333B"))
+                setStroke((1.5f * density).toInt(), Color.parseColor("#FF9800"))
+                cornerRadius = 8f * density
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, (6 * density).toInt(), 0, (6 * density).toInt()) }
+            visibility = View.GONE
+            setOnClickListener {
+                val r = Reminders.current(AlertStore(this@MainActivity).reminders(), AlertStore(this@MainActivity).load(),
+                    spot.lat, spot.lon, LocalDateTime.now(paris)) ?: return@setOnClickListener
+                val st = runCatching { LocalDateTime.parse(r.start) }.getOrNull() ?: return@setOnClickListener
+                val en = runCatching { LocalDateTime.parse(r.end) }.getOrNull() ?: return@setOnClickListener
+                focusSlot = st to en
+                selectionnerModele(1, keepFocus = true)
+            }
+        }
+        rootLayout.addView(reminderView)
+
         tabsBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setBackgroundColor(Color.parseColor("#22272E"))
@@ -266,6 +305,8 @@ class MainActivity : ComponentActivity() {
         graphScroll.addView(windGraphView)
         graphBox.addView(graphTitleView)
         graphBox.addView(graphScroll)
+        spotMap = SpotMapBand(this)
+        contentColumn.addView(spotMap.view)
         contentColumn.addView(graphBox)
 
         wgWrapper = LinearLayout(this).apply {
@@ -289,7 +330,19 @@ class MainActivity : ComponentActivity() {
         tideChartView = TideChartView(this).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 360)
         }
-        hScrollContent.addView(wgGridContainer)
+        focusOverlay = View(this).apply {
+            background = GradientDrawable().apply {
+                setColor(Color.TRANSPARENT)
+                setStroke(6, Color.parseColor("#FF9800"))
+                cornerRadius = 10f
+            }
+            visibility = View.GONE
+        }
+        val gridFrame = FrameLayout(this).apply {
+            addView(wgGridContainer)
+            addView(focusOverlay, FrameLayout.LayoutParams(0, FrameLayout.LayoutParams.MATCH_PARENT))
+        }
+        hScrollContent.addView(gridFrame)
         hScrollContent.addView(tideChartView)
         hScroll.addView(hScrollContent)
         wgWrapper.addView(hScroll)
@@ -327,6 +380,7 @@ class MainActivity : ComponentActivity() {
             1f
         )
         rootLayout.addView(swipeRefresh)
+
 
         val footerLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -368,6 +422,7 @@ class MainActivity : ComponentActivity() {
             tabsBar.visibility = View.GONE
             graphBox.visibility = View.GONE
             wgWrapper.visibility = View.GONE
+            spotMap.view.visibility = View.GONE
             headerTitleView.text = "CHOISIR UN SPOT"
             headerInfoView.text = "Touchez le menu (☰) pour choisir votre premier spot"
         } else {
@@ -383,20 +438,75 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        handleAlertIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleAlertIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        spotMap.onResume()
+        majRappel()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        spotMap.onPause()
+    }
+
+    /** Appui sur une notification d'alerte : spot, onglet AROME HD, créneau encadré. */
+    private fun handleAlertIntent(intent: Intent?) {
+        val i = intent ?: return
+        val id = i.getStringExtra(AlertWorker.EXTRA_ALERT) ?: return
+        val lat = i.getDoubleExtra(AlertWorker.EXTRA_LAT, Double.NaN)
+        val lon = i.getDoubleExtra(AlertWorker.EXTRA_LON, Double.NaN)
+        if (lat.isNaN() || lon.isNaN()) return
+        val name = i.getStringExtra(AlertWorker.EXTRA_SPOT) ?: "Spot"
+        val st = i.getStringExtra(AlertWorker.EXTRA_START)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
+        val en = i.getStringExtra(AlertWorker.EXTRA_END)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
+        i.removeExtra(AlertWorker.EXTRA_ALERT) // pas de nouveau saut après une rotation
+        val s = favorites.firstOrNull { kotlin.math.abs(it.lat - lat) < 1e-4 && kotlin.math.abs(it.lon - lon) < 1e-4 }
+            ?: Spot("alerte_$id", name, lat, lon)
+        choisirLieu(s, modele = 1, focus = if (st != null && en != null) st to en else null)
+    }
+
+    /** Rappel orange sous l'en-tête : prochain créneau notifié d'une alerte active du spot. */
+    private fun majRappel() {
+        if (!::reminderView.isInitialized) return
+        val store = AlertStore(this)
+        val r = if (stationActive == null && spot.id != "choisir")
+            Reminders.current(store.reminders(), store.load(), spot.lat, spot.lon, LocalDateTime.now(paris)) else null
+        reminderView.text = r?.let { "🔔 " + it.text } ?: ""
+        reminderView.visibility = if (r != null) View.VISIBLE else View.GONE
     }
 
     private fun buildLabelsColumn(isAnemometer: Boolean, forceRebuild: Boolean = false) {
-        if (!forceRebuild && isAnemometer == isAnemometerLabels) return
+        if (::spotMap.isInitialized) {
+            spotMap.view.visibility = if (isAnemometer || spot.id == "choisir") View.GONE else View.VISIBLE
+        }
+        if (isAnemometer && ::reminderView.isInitialized) reminderView.visibility = View.GONE
+        if (isAnemometer && ::focusOverlay.isInitialized) focusOverlay.visibility = View.GONE
+        val alertRow = !isAnemometer && hasAlertRow
+        if (!forceRebuild && isAnemometer == isAnemometerLabels && alertRow == labelsHadAlertRow) return
         isAnemometerLabels = isAnemometer
+        labelsHadAlertRow = alertRow
         labelsCol.removeAllViews()
 
         val rowNames = if (isAnemometer) {
             arrayOf("Jour", "Heure", "Min (knt)", "Vent (knt)", "Rafales", "Direction", "Temp (°C)")
+        } else if (alertRow) {
+            arrayOf("Jour", "Heure", "Alertes", "Vent (knt)", "Rafales", "Direction", "Vagues (m)", "Période (s)", "Temp (°C)", "Pluie (mm)", "Marée (m)")
         } else {
             arrayOf("Jour", "Heure", "Vent (knt)", "Rafales", "Direction", "Vagues (m)", "Période (s)", "Temp (°C)", "Pluie (mm)", "Marée (m)")
         }
         val rowHeights = if (isAnemometer) {
             intArrayOf(50, 56, 60, 68, 68, 78, 60)
+        } else if (alertRow) {
+            intArrayOf(50, 56, ALERT_ROW_H, 68, 68, 78, 64, 60, 60, 60, 360)
         } else {
             intArrayOf(50, 56, 68, 68, 78, 64, 60, 60, 60, 360)
         }
@@ -406,7 +516,7 @@ class MainActivity : ComponentActivity() {
                 text = rowNames[rIdx]
                 textSize = 11.5f
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor("#ADBAC7"))
+                setTextColor(Color.parseColor(if (rowNames[rIdx] == "Alertes") "#FF7B72" else "#ADBAC7"))
                 gravity = Gravity.CENTER_VERTICAL or Gravity.START
                 setPadding(18, 0, 18, 0)
                 layoutParams = LinearLayout.LayoutParams(215, rowHeights[rIdx])
@@ -464,7 +574,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun selectionnerModele(index: Int) {
+    private fun selectionnerModele(index: Int, keepFocus: Boolean = false) {
+        if (!keepFocus) focusSlot = null
         modeleActif = index
         dernierModelePrevision = index
         stationActive = null
@@ -476,6 +587,8 @@ class MainActivity : ComponentActivity() {
         btnAnemos.paintFlags = btnAnemos.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
         updateTabsVisual(index)
         buildLabelsColumn(isAnemometer = false)
+        if (spot.id != "choisir") spotMap.setSpot(spot.lat, spot.lon)
+        majRappel()
         chargerPrevisions()
     }
 
@@ -1086,6 +1199,14 @@ class MainActivity : ComponentActivity() {
                     i += pasIndice
                 }
 
+                val arrowFmt = SimpleDateFormat("EEE HH'h'", Locale.FRANCE).apply { timeZone = TimeZone.getTimeZone("Europe/Paris") }
+                fun majFleche(idx: Int) {
+                    if (idx !in 0 until count) return
+                    val lbl = arrowFmt.format(Date(colTimestamps[idx])) + " · " + ventsArr[idx] + " kt " + degresVersDirection(degresArr[idx])
+                    spotMap.setWind(lbl, ventsArr[idx], degresArr[idx])
+                }
+                majFleche(0)
+
                 val stepMs = if (count > 1) (colTimestamps[1] - colTimestamps[0]) else 3600_000L
                 val maxForecastTimeMs = if (count > 0) colTimestamps[count - 1] + stepMs else Long.MAX_VALUE
 
@@ -1210,6 +1331,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         hScroll.smoothScrollTo(bestIdx * 128, 0)
+                        majFleche(bestIdx)
                     }
                 }
 
@@ -1233,6 +1355,25 @@ class MainActivity : ComponentActivity() {
                     tideChartView.visibility = View.GONE
                 }
 
+                // --- Alertes : colonnes où une alerte active du spot est remplie (valeurs affichées) ---
+                val spotAlerts = AlertStore(this@MainActivity).load().filter {
+                    it.enabled && kotlin.math.abs(it.lat - currentSpot.lat) < 1e-4 && kotlin.math.abs(it.lon - currentSpot.lon) < 1e-4
+                }
+                val stepMin = when (currentModele) { 0 -> 15L; 1 -> 60L; else -> 180L }
+                val colTimes = (0 until count).map { Instant.ofEpochMilli(colTimestamps[it]).atZone(paris).toLocalDateTime() }
+                // Même prévision et mêmes critères que les notifications, déjà notifié ou non.
+                val alertWindows = if (spotAlerts.isEmpty()) emptyList() else try {
+                    val hours = fetchAlertHours(currentSpot.lat, currentSpot.lon)
+                    val today = LocalDate.now(paris)
+                    spotAlerts.flatMap { AlertChecker.findWindows(it, hours, today) }
+                } catch (_: Exception) {
+                    emptyList()
+                }
+                if (stationActive != null || modeleActif != currentModele || spot.id != currentSpot.id) return@launch
+                val alertFlags = AlertChecker.windowFlags(alertWindows, colTimes, stepMin)
+                hasAlertRow = spotAlerts.isNotEmpty()
+                buildLabelsColumn(isAnemometer = false)
+
                 wgGridContainer.removeAllViews()
                 var dernierJour = ""
                 for (idx in 0 until count) {
@@ -1242,6 +1383,7 @@ class MainActivity : ComponentActivity() {
                         isClickable = true
                         setOnClickListener {
                             hScroll.smoothScrollTo(idx * 128, 0)
+                            majFleche(idx)
                         }
                     }
                     val nouveauJour = joursArr[idx] != dernierJour
@@ -1250,6 +1392,30 @@ class MainActivity : ComponentActivity() {
 
                     col.addView(cell(if (nouveauJour) joursArr[idx] else "", if (nouveauJour) Color.parseColor("#373E47") else Color.parseColor("#22272E"), Color.parseColor("#FF9800"), true, 50))
                     col.addView(cell(heuresArr[idx], if (heurePile && currentModele == 0) Color.parseColor("#30363D") else Color.parseColor("#22272E"), if (heurePile) Color.WHITE else Color.parseColor("#ADBAC7"), heurePile, 56))
+                    if (hasAlertRow) {
+                        val alertCell = FrameLayout(this@MainActivity).apply {
+                            layoutParams = LinearLayout.LayoutParams(128, ALERT_ROW_H)
+                            setBackgroundColor(Color.parseColor("#1C2126"))
+                        }
+                        if (alertFlags[idx]) {
+                            val debut = idx == 0 || !alertFlags[idx - 1]
+                            val fin = idx == count - 1 || !alertFlags[idx + 1]
+                            val r = 8f
+                            alertCell.addView(View(this@MainActivity).apply {
+                                background = GradientDrawable().apply {
+                                    setColor(Color.parseColor("#E5534B"))
+                                    cornerRadii = floatArrayOf(
+                                        if (debut) r else 0f, if (debut) r else 0f, if (fin) r else 0f, if (fin) r else 0f,
+                                        if (fin) r else 0f, if (fin) r else 0f, if (debut) r else 0f, if (debut) r else 0f
+                                    )
+                                }
+                            }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 16, Gravity.CENTER_VERTICAL).apply {
+                                leftMargin = if (debut) 14 else 0
+                                rightMargin = if (fin) 14 else 0
+                            })
+                        }
+                        col.addView(alertCell)
+                    }
                     col.addView(cell("${ventsArr[idx]}", getWindguruColor(ventsArr[idx]), Color.BLACK, true, 68))
                     col.addView(cell("${rafalesArr[idx]}", getWindguruColor(rafalesArr[idx]), Color.BLACK, true, 68))
 
@@ -1277,7 +1443,21 @@ class MainActivity : ComponentActivity() {
                     wgGridContainer.addView(col)
                 }
 
-                hScroll.post { hScroll.scrollTo(0, 0) }
+                // Créneau à encadrer (notification ou rappel) : colonnes [début, fin[
+                val slot = focusSlot
+                val first = if (slot == null) -1 else colTimes.indexOfFirst { !it.isBefore(slot.first) && it.isBefore(slot.second) }
+                if (slot != null && first >= 0) {
+                    val last = colTimes.indexOfLast { !it.isBefore(slot.first) && it.isBefore(slot.second) }
+                    focusOverlay.layoutParams = FrameLayout.LayoutParams((last - first + 1) * 128, FrameLayout.LayoutParams.MATCH_PARENT).apply {
+                        leftMargin = first * 128
+                    }
+                    focusOverlay.visibility = View.VISIBLE
+                    majFleche(first)
+                    hScroll.post { hScroll.scrollTo(max(0, (first - 1) * 128), 0) }
+                } else {
+                    focusOverlay.visibility = View.GONE
+                    hScroll.post { hScroll.scrollTo(0, 0) }
+                }
             } catch (e: Exception) {
                 if (stationActive == null && modeleActif == currentModele && spot.id == currentSpot.id) {
                     headerInfoView.text = "Erreur réseau : ${e.message}"
@@ -1292,7 +1472,7 @@ class MainActivity : ComponentActivity() {
     // v1.2 : menu Options, favoris, carte
     // ------------------------------------------------------------------
 
-    private fun choisirLieu(s: Spot) {
+    private fun choisirLieu(s: Spot, modele: Int = modeleActif, focus: Pair<LocalDateTime, LocalDateTime>? = null) {
         spot = s
         favStore.setActive(s.id)
         stationsProches = emptyList()
@@ -1302,7 +1482,8 @@ class MainActivity : ComponentActivity() {
         graphBox.visibility = View.VISIBLE
         wgWrapper.visibility = View.VISIBLE
         headerTitleView.text = s.name.uppercase()
-        selectionnerModele(modeleActif)
+        focusSlot = focus
+        selectionnerModele(modele, keepFocus = focus != null)
 
         lifecycleScope.launch(Dispatchers.IO) {
             runCatching {
@@ -1451,6 +1632,26 @@ class MainActivity : ComponentActivity() {
         scroll.addView(list)
         box.addView(scroll)
 
+        box.addView(Button(this).apply {
+            text = "🔔 Mes alertes vent"
+            textSize = 12.5f
+            isAllCaps = false
+            setTextColor(Color.parseColor("#CDD9E5"))
+            setTypeface(null, Typeface.BOLD)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#2D333B"))
+                setStroke(1, Color.parseColor("#FF9800"))
+                cornerRadius = 12f
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = 10 }
+            setOnClickListener {
+                dialog?.dismiss()
+                AlertsScreen(this@MainActivity, favorites.toList()).show()
+            }
+        })
         box.addView(Button(this).apply {
             text = "＋ Choisir un lieu sur la carte"
             textSize = 12.5f
@@ -2547,6 +2748,8 @@ class TideChartView(context: Context) : View(context) {
 }
 
 class DirectionalHorizontalScrollView(context: Context, private val swipeRefreshLayout: SwipeRefreshLayout? = null) : HorizontalScrollView(context) {
+    // Seuil de glissement : en dessous, c'est un appui (clic sur une colonne), pas un défilement.
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private var startX = 0f
     private var startY = 0f
     var disableHorizontalScroll = false
@@ -2573,7 +2776,7 @@ class DirectionalHorizontalScrollView(context: Context, private val swipeRefresh
                     p.requestDisallowInterceptTouchEvent(true)
                     p = p.parent
                 }
-                if (dx > dy * 0.3f) {
+                if (dx > touchSlop && dx > dy * 0.3f) {
                     return true
                 }
             }
